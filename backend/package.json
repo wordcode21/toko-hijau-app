@@ -1,0 +1,28 @@
+{
+  "name": "toko-hijau-backend",
+  "version": "1.0.0",
+  "description": "Backend for Toko Hijau - Sales Management App",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": ["sales", "management", "express"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "latest",
+    "pg": "latest",
+    "bcryptjs": "latest",
+    "jsonwebtoken": "latest",
+    "dotenv": "latest",
+    "cors": "latest",
+    "helmet": "latest",
+    "joi": "latest",
+    "qrcode": "latest",
+    "uuid": "latest"
+  },
+  "devDependencies": {
+    "nodemon": "latest"
+  }
+}

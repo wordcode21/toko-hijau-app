@@ -411,6 +411,11 @@ docker-compose ps                    # List all containers
 docker-compose logs -f               # Stream all logs
 docker-compose exec backend sh       # SSH into backend
 docker-compose exec db psql -U toko_user -d toko_hijau  # Access database
+docker-compose exec -T db pg_dump -U toko_user -d toko_hijau -Fc > backup_toko_hijau_$(date +%Y%m%d_%H%M%S).dump #backup
+# Untuk database KOSONG (recommended)
+cat backup_file.dump | docker-compose exec -T db pg_restore -U toko_user -d toko_hijau -c
+# Untuk database yang SUDAH ADA (hapus dulu baru restore)
+cat backup_toko_hijau_20260602_173119.dump | sudo docker-compose exec -T db pg_restore -U toko_user -d toko_hijau --clean
 
 # Database
 docker-compose exec db psql -U toko_user toko_hijau -c "SELECT * FROM users;"

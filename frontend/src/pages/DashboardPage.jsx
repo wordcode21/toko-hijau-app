@@ -26,6 +26,9 @@ const DashboardPage = ({ onLogout }) => {
   const [amountPaid, setAmountPaid] = useState('')
   const [activeReceipt, setActiveReceipt] = useState(null)
 
+  // Products Tab Search State - TAMBAHKAN INI!
+  const [productSearchTerm, setProductSearchTerm] = useState('') // <-- INI PENTING!
+
   useEffect(() => {
     const userData = localStorage.getItem('user')
     if (userData) {
@@ -87,8 +90,8 @@ const DashboardPage = ({ onLogout }) => {
   }
 
   // Cart operations
-    const addToCart = (product) => {
-    console.log('Adding to cart:', product); // Debugging
+  const addToCart = (product) => {
+    console.log('Adding to cart:', product);
     if (product.quantity_in_stock <= 0) {
         setError('Product is out of stock');
         setTimeout(() => setError(''), 3000);
@@ -113,7 +116,7 @@ const DashboardPage = ({ onLogout }) => {
         setTimeout(() => setSuccess(''), 2000);
         return [...prevCart, { product, quantity: 1 }];
     });
-    };
+  };
 
   const updateCartQuantity = (productId, change) => {
     setCart((prevCart) => {
@@ -171,6 +174,32 @@ const DashboardPage = ({ onLogout }) => {
   const handleScanFailure = (error) => {
     // Continuous scanner, ignore noisy scan error messages
   }
+
+  // Filter products untuk Sales Tab
+  const filteredProducts = products.filter((product) => {
+    const q = searchQuery.toLowerCase()
+    return (
+      product.name.toLowerCase().includes(q) ||
+      product.sku.toLowerCase().includes(q) ||
+      (product.category && product.category.toLowerCase().includes(q))
+    )
+  })
+
+  // Filter products untuk Products Tab - TAMBAHKAN INI!
+  const filteredProductsForProducts = products.filter((product) => {
+    const q = productSearchTerm.toLowerCase()
+    return (
+      product.name.toLowerCase().includes(q) ||
+      product.sku.toLowerCase().includes(q) ||
+      (product.category && product.category.toLowerCase().includes(q)) ||
+      (product.description && product.description.toLowerCase().includes(q))
+    )
+  })
+
+  const cartTotal = cart.reduce(
+    (total, item) => total + parseFloat(item.product.price) * item.quantity,
+    0
+  )
 
   const changeAmount = amountPaid && parseFloat(amountPaid) >= cartTotal
     ? parseFloat(amountPaid) - cartTotal
@@ -240,20 +269,6 @@ const DashboardPage = ({ onLogout }) => {
     }
   }
 
-  const filteredProducts = products.filter((product) => {
-    const q = searchQuery.toLowerCase()
-    return (
-      product.name.toLowerCase().includes(q) ||
-      product.sku.toLowerCase().includes(q) ||
-      (product.category && product.category.toLowerCase().includes(q))
-    )
-  })
-
-  const cartTotal = cart.reduce(
-    (total, item) => total + parseFloat(item.product.price) * item.quantity,
-    0
-  )
-
   return (
     <div className="dashboard-container">
       <header className="dashboard-header">
@@ -302,15 +317,54 @@ const DashboardPage = ({ onLogout }) => {
               </button>
             </div>
 
+            {/* Search Bar untuk Products */}
+            <div className="search-container">
+              <div className="search-wrapper">
+                <input
+                  type="text"
+                  placeholder="Search products by name, SKU, or category..."
+                  value={productSearchTerm}
+                  onChange={(e) => setProductSearchTerm(e.target.value)}
+                  className="search-input"
+                />
+                {productSearchTerm && (
+                  <button 
+                    className="search-clear"
+                    onClick={() => setProductSearchTerm('')}
+                    type="button"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              {!loading && products.length > 0 && productSearchTerm && (
+                <div className="search-info">
+                  Found {filteredProductsForProducts.length} of {products.length} products
+                </div>
+              )}
+            </div>
+
             {loading ? (
               <div className="loading">Loading products...</div>
-            ) : products.length === 0 ? (
+            ) : filteredProductsForProducts.length === 0 ? (
               <div className="empty-state">
-                <p>No products yet. Create one to get started!</p>
+                {productSearchTerm ? (
+                  <>
+                    <p>No products found matching "{productSearchTerm}"</p>
+                    <button 
+                      className="btn btn-secondary" 
+                      onClick={() => setProductSearchTerm('')}
+                    >
+                      Clear Search
+                    </button>
+                  </>
+                ) : (
+                  <p>No products yet. Create one to get started!</p>
+                )}
               </div>
             ) : (
               <div className="products-grid">
-                {products.map((product) => (
+                {filteredProductsForProducts.map((product) => (
                   <ProductCard
                     key={product.id}
                     product={product}
@@ -324,12 +378,12 @@ const DashboardPage = ({ onLogout }) => {
           </section>
         )}
 
-    {activeTab === 'sales' && (
-    <SalesTab 
-        products={products}
-        onRefreshProducts={fetchProducts}
-    />
-    )}
+        {activeTab === 'sales' && (
+          <SalesTab 
+            products={products}
+            onRefreshProducts={fetchProducts}
+          />
+        )}
 
         {activeTab === 'history' && (
           <section className="section-history">
